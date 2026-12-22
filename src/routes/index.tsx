@@ -1,15 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, Github, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
-
 import {
-  getProjectHref,
-  getSocialLinks,
-  projects,
-  site,
-  siteMeta,
-  type Project,
-  type SocialKey,
-} from "@/lib/site";
+  ArrowUpRight,
+  BookOpen,
+  FileText,
+  Github,
+  GraduationCap,
+  IndianRupee,
+  Mail,
+  Scale,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
+
+import { projects, site, siteMeta, type Project, type ProjectKey } from "@/lib/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,31 +22,49 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: siteMeta.ogTitle },
       { property: "og:description", content: site.ogDescription },
       { property: "og:type", content: "website" },
-      ...(site.url ? [{ property: "og:url", content: site.url }] : []),
+      { property: "og:url", content: site.url },
+      { property: "og:image", content: site.ogImage },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: siteMeta.ogImageAlt },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: siteMeta.ogTitle },
+      { name: "twitter:description", content: site.ogDescription },
+      { name: "twitter:image", content: site.ogImage },
+      { name: "twitter:image:alt", content: siteMeta.ogImageAlt },
     ],
   }),
   component: Index,
 });
 
-const socialIcons: Record<SocialKey, typeof Twitter> = {
-  twitter: Twitter,
-  github: Github,
-  linkedin: Linkedin,
+const projectIcons: Record<ProjectKey, LucideIcon> = {
+  leaders: Users,
+  constitution: BookOpen,
+  rights: Scale,
+  budget: IndianRupee,
+  policies: FileText,
+  classroom: GraduationCap,
 };
 
-const socialLabels: Record<SocialKey, string> = {
-  twitter: "Twitter",
-  github: "GitHub",
-  linkedin: "LinkedIn",
-};
+const navLinks = [
+  { href: "#projects", label: "Projects" },
+  { href: "#principles", label: "Principles" },
+  { href: "#about", label: "About" },
+  { href: "#connect", label: "Connect" },
+];
 
 function Index() {
   return (
-    <div className="min-h-screen bg-background text-foreground antialiased">
+    <div
+      id="top"
+      className="min-h-screen overflow-x-clip bg-background text-foreground antialiased"
+    >
+      <Header />
       <main>
         <Hero />
         <ProjectsSection />
         <Principles />
+        <AboutSection />
         <ConnectSection />
       </main>
       <Footer />
@@ -53,36 +74,84 @@ function Index() {
 
 function Logo() {
   return (
-    <div className="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-card">
-      <div className="h-2 w-2 rounded-full bg-foreground" />
-    </div>
+    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true" className="h-8 w-8 shrink-0">
+      <rect width="32" height="32" rx="7" className="fill-primary" />
+      <g stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" className="text-indigo-200">
+        <line x1="16" y1="16" x2="16" y2="7.5" />
+        <line x1="16" y1="16" x2="23.4" y2="11.75" />
+        <line x1="16" y1="16" x2="23.4" y2="20.25" />
+        <line x1="16" y1="16" x2="16" y2="24.5" />
+        <line x1="16" y1="16" x2="8.6" y2="20.25" />
+        <line x1="16" y1="16" x2="8.6" y2="11.75" />
+      </g>
+      <circle cx="16" cy="16" r="3.4" className="fill-primary-foreground" />
+      <circle cx="16" cy="7.5" r="1.9" className="fill-indigo-200" />
+      <circle cx="23.4" cy="11.75" r="1.9" className="fill-indigo-200" />
+      <circle cx="23.4" cy="20.25" r="1.9" className="fill-indigo-200" />
+      <circle cx="16" cy="24.5" r="1.9" className="fill-indigo-200" />
+      <circle cx="8.6" cy="20.25" r="1.9" className="fill-indigo-200" />
+      <circle cx="8.6" cy="11.75" r="1.9" className="fill-indigo-200" />
+    </svg>
+  );
+}
+
+function Header() {
+  return (
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur-sm">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <a
+          href="#top"
+          className="inline-flex items-center gap-2.5 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          <Logo />
+          <span className="text-sm font-semibold tracking-tight text-foreground">
+            {site.shortName}
+          </span>
+        </a>
+
+        <nav aria-label="Primary" className="flex items-center gap-3 sm:gap-6">
+          {navLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="rounded-sm text-xs font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:text-sm"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
   );
 }
 
 function Hero() {
   return (
-    <section className="relative border-b border-border/70">
-      <div className="mx-auto max-w-6xl px-6 pb-20 pt-16 md:pb-28 md:pt-24">
-        <div className="grid items-center gap-16 md:grid-cols-12">
+    <section className="relative border-b border-border">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 md:py-12 lg:py-14">
+        <div className="grid items-center gap-10 md:grid-cols-12 md:gap-12">
           <div className="md:col-span-7">
-            <h1 className="text-balance text-4xl font-semibold tracking-tight text-foreground md:text-6xl">
+            <div className="inline-flex items-center rounded-full border border-indigo-200 bg-accent px-3 py-1 text-xs font-medium text-accent-foreground">
+              Independent civic-tech umbrella
+            </div>
+            <h1 className="mt-5 text-balance text-4xl font-semibold tracking-tight text-foreground md:text-5xl lg:text-6xl">
               Smart India Movement.
             </h1>
-            <p className="mt-6 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
+            <p className="mt-4 max-w-xl text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
               SIM is a collection of independent yet connected initiatives focused on civic
               awareness, governance, education, public knowledge, and informed citizenship.
             </p>
-            <div className="mt-10 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <a
                 href="#projects"
-                className="inline-flex items-center gap-2 rounded-md bg-foreground px-4 py-2.5 text-sm font-medium text-background transition-opacity hover:opacity-90"
+                className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 Explore projects
                 <ArrowUpRight className="h-4 w-4" />
               </a>
               <a
                 href="#principles"
-                className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+                className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 What we stand for
               </a>
@@ -97,88 +166,126 @@ function Hero() {
   );
 }
 
+const diagramAngles: Record<ProjectKey, number> = {
+  leaders: -90,
+  constitution: -30,
+  rights: 30,
+  budget: 90,
+  policies: 150,
+  classroom: 210,
+};
+
 function NodeDiagram() {
-  const nodes = [
-    { label: "Leaders", x: 50, y: 12 },
-    { label: "Constitution", x: 92, y: 38 },
-    { label: "Rights", x: 80, y: 86 },
-    { label: "Budget", x: 20, y: 86 },
-    { label: "Policies", x: 8, y: 38 },
-  ];
   const cx = 50;
   const cy = 50;
+  const radius = 32;
+
+  const nodes = projects.map((project) => {
+    const angleRad = (diagramAngles[project.key] * Math.PI) / 180;
+    const x = cx + radius * Math.cos(angleRad);
+    const y = cy + radius * Math.sin(angleRad);
+    return {
+      ...project,
+      x,
+      y,
+      Icon: projectIcons[project.key],
+    };
+  });
+
   return (
-    <div className="relative mx-auto aspect-square w-full max-w-md">
-      <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full">
-        {nodes.map((n) => (
+    <div
+      className="relative mx-auto aspect-square w-full max-w-[310px] sm:max-w-[360px]"
+      role="navigation"
+      aria-label="Jump to planned SIM projects"
+    >
+      <svg
+        viewBox="0 0 100 100"
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        aria-hidden="true"
+      >
+        <circle
+          cx={cx}
+          cy={cy}
+          r={radius}
+          fill="none"
+          className="stroke-slate-300"
+          strokeWidth="0.45"
+          strokeDasharray="1.5 1.5"
+        />
+        {nodes.map((node) => (
           <line
-            key={n.label}
+            key={node.key}
             x1={cx}
             y1={cy}
-            x2={n.x}
-            y2={n.y}
-            stroke="currentColor"
-            strokeWidth="0.2"
-            className="text-border"
+            x2={node.x}
+            y2={node.y}
+            className="stroke-slate-400"
+            strokeWidth="0.55"
           />
         ))}
-        <circle cx={cx} cy={cy} r="18" className="fill-card stroke-border" strokeWidth="0.3" />
-        {nodes.map((n) => (
-          <circle
-            key={n.label}
-            cx={n.x}
-            cy={n.y}
-            r="3.2"
-            className="fill-background stroke-border"
-            strokeWidth="0.3"
-          />
-        ))}
+        <circle
+          cx={cx}
+          cy={cy}
+          r="11.5"
+          className="fill-primary stroke-primary"
+          strokeWidth="0.6"
+        />
       </svg>
-      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
-        <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Hub</div>
-        <div className="mt-1 text-sm font-semibold tracking-tight">{site.shortName}</div>
-      </div>
-      {nodes.map((n) => (
-        <div
-          key={n.label}
-          className="absolute -translate-x-1/2 -translate-y-1/2 text-[10px] uppercase tracking-[0.14em] text-muted-foreground"
-          style={{ left: `${n.x}%`, top: `${n.y + 7}%` }}
-        >
-          {n.label}
+
+      <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+        <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-indigo-200">
+          Hub
         </div>
+        <div className="text-sm font-semibold tracking-tight text-primary-foreground">
+          {site.shortName}
+        </div>
+      </div>
+
+      {nodes.map((node) => (
+        <a
+          key={node.key}
+          href={`#${node.id}`}
+          aria-label={`Jump to ${node.name}`}
+          className="group absolute -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-none"
+          style={{ left: `${node.x}%`, top: `${node.y}%` }}
+        >
+          <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-slate-400 bg-background text-primary shadow-sm transition-colors group-hover:border-primary group-hover:bg-accent group-focus-visible:border-primary group-focus-visible:bg-accent group-focus-visible:ring-2 group-focus-visible:ring-ring group-focus-visible:ring-offset-2 sm:h-11 sm:w-11">
+            <node.Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" aria-hidden="true" />
+          </span>
+          <span className="pointer-events-none absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap text-[10px] font-medium tracking-wide text-muted-foreground transition-colors group-hover:text-primary group-focus-visible:text-primary sm:text-[11px]">
+            {node.shortLabel}
+          </span>
+        </a>
       ))}
     </div>
   );
 }
 
 function ProjectsSection() {
-  const liveCount = projects.filter((p) => p.status === "live").length;
-  const soonCount = projects.filter((p) => p.status === "soon").length;
-
   return (
-    <section id="projects" className="border-b border-border/70">
-      <div className="mx-auto max-w-6xl px-6 py-24">
-        <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+    <section id="projects" className="scroll-mt-14 border-b border-border">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-18">
+        <div className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
-            <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+            <div className="text-xs font-medium uppercase tracking-[0.16em] text-primary">
               Projects
             </div>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
+            <h2 className="mt-2.5 text-3xl font-semibold tracking-tight md:text-4xl">
               An ecosystem of civic tools.
             </h2>
-            <p className="mt-4 text-muted-foreground">
-              Each project under SIM is built to stand on its own, while contributing to a shared
+            <p className="mt-3 text-muted-foreground">
+              Each project under SIM is planned to stand on its own, while contributing to a shared
               body of public knowledge.
             </p>
           </div>
-          <div className="text-sm text-muted-foreground">
-            {liveCount} live · {soonCount} in development
+          <div className="text-sm font-medium text-muted-foreground">
+            {projects.length} projects in development
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border md:grid-cols-2 lg:grid-cols-3">
           {projects.map((p) => (
-            <ProjectCard key={p.name} project={p} />
+            <ProjectCard key={p.id} project={p} />
           ))}
         </div>
       </div>
@@ -187,33 +294,19 @@ function ProjectsSection() {
 }
 
 function ProjectCard({ project }: { project: Project }) {
-  const href = getProjectHref(project);
-  const isLive = project.status === "live";
-  const isLink = Boolean(href);
-  const Wrapper: React.ElementType = isLink ? "a" : "div";
-  const wrapperProps = isLink ? { href, target: "_blank", rel: "noopener noreferrer" } : undefined;
+  const Icon = projectIcons[project.key];
 
   return (
-    <Wrapper
-      {...wrapperProps}
-      className={`group relative flex flex-col gap-6 bg-card p-8 transition-colors ${
-        isLink ? "hover:bg-accent" : ""
-      }`}
+    <article
+      id={project.id}
+      className="flex scroll-mt-20 flex-col gap-5 bg-card p-6 target:bg-accent/60 md:p-7"
     >
-      <div className="flex items-start justify-between">
-        <div className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background text-[11px] font-medium text-muted-foreground">
-          {project.name
-            .split(" ")
-            .map((w) => w[0])
-            .join("")
-            .slice(0, 2)}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background text-primary">
+          <Icon className="h-4 w-4" aria-hidden="true" />
         </div>
-        <span
-          className={`text-[10px] uppercase tracking-[0.16em] ${
-            isLive ? "text-foreground" : "text-muted-foreground"
-          }`}
-        >
-          {isLive ? "Live" : "Soon"}
+        <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+          In development
         </span>
       </div>
 
@@ -221,20 +314,7 @@ function ProjectCard({ project }: { project: Project }) {
         <h3 className="text-lg font-semibold tracking-tight text-foreground">{project.name}</h3>
         <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{project.description}</p>
       </div>
-
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-muted-foreground">
-          {isLink ? "Open project" : isLive ? "Link coming soon" : "In development"}
-        </span>
-        <ArrowUpRight
-          className={`h-4 w-4 transition-transform ${
-            isLink
-              ? "text-foreground group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              : "text-muted-foreground/50"
-          }`}
-        />
-      </div>
-    </Wrapper>
+    </article>
   );
 }
 
@@ -246,7 +326,7 @@ function Principles() {
     },
     {
       title: "Open",
-      body: "Built on public data, open standards, and transparent methods.",
+      body: "Projects are being designed around public data, open standards, and transparent methods.",
     },
     {
       title: "Durable",
@@ -254,21 +334,21 @@ function Principles() {
     },
   ];
   return (
-    <section id="principles" className="border-b border-border/70">
-      <div className="mx-auto max-w-6xl px-6 py-24">
-        <div className="grid gap-12 md:grid-cols-12">
+    <section id="principles" className="scroll-mt-14 border-b border-border">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-18">
+        <div className="grid gap-10 md:grid-cols-12">
           <div className="md:col-span-4">
-            <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
+            <div className="text-xs font-medium uppercase tracking-[0.16em] text-primary">
               Principles
             </div>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight">
+            <h2 className="mt-2.5 text-3xl font-semibold tracking-tight">
               Quiet, careful, and built to last.
             </h2>
           </div>
           <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border md:col-span-8 md:grid-cols-3">
             {items.map((it) => (
-              <div key={it.title} className="bg-card p-8">
-                <div className="text-sm font-semibold tracking-tight">{it.title}</div>
+              <div key={it.title} className="bg-card p-6 md:p-7">
+                <h3 className="text-sm font-semibold tracking-tight text-foreground">{it.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{it.body}</p>
               </div>
             ))}
@@ -279,167 +359,148 @@ function Principles() {
   );
 }
 
-const connectPlatforms = [
-  {
-    key: "twitter",
-    label: "Twitter / X",
-    handle: "@SmartIndiaMvmt",
-    description: "Updates, civic news, and project announcements.",
-    Icon: Twitter,
-  },
-  {
-    key: "instagram",
-    label: "Instagram",
-    handle: "@smartindiamovement",
-    description: "Visual stories and civic awareness content.",
-    Icon: Instagram,
-  },
-  {
-    key: "github",
-    label: "GitHub",
-    handle: "piyush0077sh",
-    description: "Open-source code behind every SIM project.",
-    Icon: Github,
-  },
-  {
-    key: "linkedin",
-    label: "LinkedIn",
-    handle: "Smart India Movement",
-    description: "Professional updates and civic-tech discussions.",
-    Icon: Linkedin,
-  },
-  {
-    key: "youtube",
-    label: "YouTube",
-    handle: "Smart India Movement",
-    description: "Explainers, walkthroughs, and civic education videos.",
-    Icon: Youtube,
-  },
-];
-
-function ConnectSection() {
+function AboutSection() {
   return (
-    <section id="connect" className="border-b border-border/70">
-      <div className="mx-auto max-w-6xl px-6 py-24">
-        <div className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl">
-            <div className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-              Connect
+    <section id="about" className="scroll-mt-14 border-b border-border">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-18">
+        <div className="grid gap-10 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <div className="text-xs font-medium uppercase tracking-[0.16em] text-primary">
+              About
             </div>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">
-              Follow the movement.
-            </h2>
-            <p className="mt-4 text-muted-foreground">
-              Stay informed, share ideas, and help spread civic awareness — across every platform.
-            </p>
+            <h2 className="mt-2.5 text-3xl font-semibold tracking-tight">Why SIM exists.</h2>
           </div>
-          <div className="text-sm text-muted-foreground">Launching soon on all platforms</div>
-        </div>
 
-        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
-          {connectPlatforms.map((platform) => (
-            <div key={platform.key} className="group relative flex flex-col gap-6 bg-card p-8">
-              <div className="flex items-start justify-between">
-                <div className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background text-muted-foreground">
-                  <platform.Icon className="h-4 w-4" />
-                </div>
-                <span className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground">
-                  Coming Soon
-                </span>
-              </div>
-              <div className="flex-1">
-                <h3 className="text-lg font-semibold tracking-tight text-foreground">
-                  {platform.label}
-                </h3>
-                <p className="mt-1 text-xs text-muted-foreground/70 font-mono">{platform.handle}</p>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {platform.description}
-                </p>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">Link coming soon</span>
-                <ArrowUpRight className="h-4 w-4 text-muted-foreground/50" />
-              </div>
+          <div className="grid gap-px overflow-hidden rounded-xl border border-border bg-border md:col-span-8 md:grid-cols-2">
+            <div className="bg-card p-6 md:p-7">
+              <h3 className="text-sm font-semibold tracking-tight text-foreground">
+                About the builder
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Smart India Movement is an independent initiative started by {site.author}.
+              </p>
+              <a
+                href={`mailto:${site.email}`}
+                className="mt-4 inline-flex items-center gap-2 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{site.email}</span>
+              </a>
             </div>
-          ))}
+
+            <div id="data-methods" className="scroll-mt-20 bg-card p-6 md:p-7">
+              <h3 className="text-sm font-semibold tracking-tight text-foreground">
+                Data and methods
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                All six projects are currently in development. Sources, datasets, and methodology
+                notes will be listed clearly as each project launches.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function Footer() {
-  const socialLinks = getSocialLinks();
+function ConnectSection() {
+  return (
+    <section id="connect" className="scroll-mt-14 border-b border-border">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 md:py-18">
+        <div className="mb-8 max-w-2xl">
+          <div className="text-xs font-medium uppercase tracking-[0.16em] text-primary">
+            Connect
+          </div>
+          <h2 className="mt-2.5 text-3xl font-semibold tracking-tight md:text-4xl">
+            Follow the movement.
+          </h2>
+          <p className="mt-3 text-muted-foreground">
+            Follow progress and reach out directly while the first projects are being built.
+          </p>
+        </div>
 
+        <a
+          href={site.githubUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="group flex max-w-md flex-col gap-5 rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/50 hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:p-7"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex h-9 w-9 items-center justify-center rounded-md border border-border bg-background text-primary">
+              <Github className="h-4 w-4" aria-hidden="true" />
+            </div>
+            <ArrowUpRight
+              className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+              aria-hidden="true"
+            />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold tracking-tight text-foreground">GitHub</h3>
+            <p className="mt-1 font-mono text-xs text-muted-foreground">piyush0077sh</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Code for SIM projects.
+            </p>
+          </div>
+        </a>
+
+        <p className="mt-5 text-sm text-muted-foreground">More channels coming soon.</p>
+      </div>
+    </section>
+  );
+}
+
+function Footer() {
   return (
     <footer id="contact" className="bg-background">
-      <div className="mx-auto max-w-6xl px-6 py-12">
-        <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
           <div className="flex items-center gap-3">
             <Logo />
             <div className="flex flex-col leading-tight">
-              <span className="text-sm font-semibold tracking-tight">{site.name}</span>
+              <span className="text-sm font-semibold tracking-tight text-foreground">
+                {site.name}
+              </span>
               <span className="text-xs text-muted-foreground">{site.tagline}</span>
             </div>
           </div>
 
-          {Object.keys(socialLinks).length > 0 ? (
-            <div className="flex items-center gap-2">
-              {(Object.entries(socialLinks) as [SocialKey, string][]).map(([key, href]) => {
-                const Icon = socialIcons[key];
-                return (
-                  <SocialLink key={key} href={href} label={socialLabels[key]}>
-                    <Icon className="h-4 w-4" />
-                  </SocialLink>
-                );
-              })}
-            </div>
-          ) : null}
+          <a
+            href={`mailto:${site.email}`}
+            className="inline-flex items-center gap-2 rounded-sm text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
+            <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{site.email}</span>
+          </a>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-border/70 pt-6 text-xs text-muted-foreground md:flex-row md:items-center">
+        <p className="mt-6 text-xs leading-relaxed text-muted-foreground">
+          SIM is an independent initiative and is not affiliated with the Government of India.
+        </p>
+
+        <div className="mt-6 flex flex-col items-start justify-between gap-3 border-t border-border pt-5 text-xs text-muted-foreground md:flex-row md:items-center">
           <div>
             © {new Date().getFullYear()} {site.name}.
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>Made for the public good.</span>
-            <span className="hidden md:inline text-border">·</span>
+            <span className="hidden text-border md:inline" aria-hidden="true">
+              ·
+            </span>
             <span>
               Built by{" "}
               <a
-                href="https://github.com/piyush0077sh"
+                href={site.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-foreground/70 underline-offset-2 hover:text-foreground hover:underline transition-colors"
+                className="rounded-sm font-medium text-foreground underline-offset-2 transition-colors hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
-                Piyush Singh
+                {site.author}
               </a>
             </span>
           </div>
         </div>
       </div>
     </footer>
-  );
-}
-
-function SocialLink({
-  href,
-  label,
-  children,
-}: {
-  href: string;
-  label: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <a
-      href={href}
-      aria-label={label}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-    >
-      {children}
-    </a>
   );
 }

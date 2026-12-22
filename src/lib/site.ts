@@ -1,5 +1,11 @@
 const trimUrl = (value: string | undefined) => value?.trim() || undefined;
 
+const defaultSiteUrl = "https://smart-india-movement.vercel.app";
+const resolvedSiteUrl = (trimUrl(import.meta.env.VITE_SITE_URL) ?? defaultSiteUrl).replace(
+  /\/$/,
+  "",
+);
+
 export const site = {
   name: "Smart India Movement",
   shortName: "SIM",
@@ -8,88 +14,89 @@ export const site = {
     "SIM is an umbrella of independent civic-tech initiatives focused on awareness, governance, education, and informed citizenship in India.",
   ogDescription:
     "An umbrella of civic-tech initiatives building tools for awareness, governance, and informed citizenship in India.",
-  url: trimUrl(import.meta.env.VITE_SITE_URL)?.replace(/\/$/, "") ?? "",
+  url: resolvedSiteUrl,
+  ogImage: `${resolvedSiteUrl}/og-image.png`,
+  author: "Piyush Singh",
+  email: "singhpiyush0077@gmail.com",
+  githubUrl: "https://github.com/piyush0077sh",
 } as const;
 
 export const siteMeta = {
   title: `${site.name} — ${site.tagline}`,
   ogTitle: `${site.name} (${site.shortName})`,
+  ogImageAlt: `${site.name} — Independent civic-tech umbrella`,
 } as const;
 
-export type ProjectKey = "kyl" | "kyc";
-
-const projectUrls: Record<ProjectKey, string | undefined> = {
-  kyl: trimUrl(import.meta.env.VITE_KYL_URL),
-  kyc: trimUrl(import.meta.env.VITE_KYC_URL),
-};
-
-export function getProjectUrl(key: ProjectKey): string | undefined {
-  return projectUrls[key];
-}
-
-export type SocialKey = "twitter" | "github" | "linkedin";
-
-const socialUrls: Record<SocialKey, string | undefined> = {
-  twitter: trimUrl(import.meta.env.VITE_TWITTER_URL),
-  github: trimUrl(import.meta.env.VITE_GITHUB_URL),
-  linkedin: trimUrl(import.meta.env.VITE_LINKEDIN_URL),
-};
-
-export function getSocialLinks(): Partial<Record<SocialKey, string>> {
-  return Object.fromEntries(
-    Object.entries(socialUrls).filter((entry): entry is [SocialKey, string] => Boolean(entry[1])),
-  );
-}
+export type ProjectKey =
+  | "leaders"
+  | "constitution"
+  | "rights"
+  | "budget"
+  | "policies"
+  | "classroom";
 
 export type Project = {
-  key?: ProjectKey;
+  id: string;
+  key: ProjectKey;
+  shortLabel: string;
   name: string;
   description: string;
-  status: "live" | "soon";
+  status: "soon";
 };
 
 export const projects: Project[] = [
   {
-    key: "kyl",
+    id: "project-leaders",
+    key: "leaders",
+    shortLabel: "Leaders",
     name: "Know Your Leaders",
     description:
-      "A searchable database of elected representatives, their work, and public records.",
-    status: "live",
+      "A planned searchable database of elected representatives, their work, and public records.",
+    status: "soon",
   },
   {
-    key: "kyc",
+    id: "project-constitution",
+    key: "constitution",
+    shortLabel: "Constitution",
     name: "Know Your Constitution",
     description:
-      "The Constitution of India, made readable — articles, schedules, and amendments in plain language.",
-    status: "live",
+      "A planned plain-language guide to the Constitution of India — articles, schedules, and amendments.",
+    status: "soon",
   },
   {
+    id: "project-rights",
+    key: "rights",
+    shortLabel: "Rights",
     name: "Know Your Rights",
     description:
-      "A practical guide to fundamental rights and the legal protections available to every citizen.",
+      "A planned practical guide to fundamental rights and the legal protections available to every citizen.",
     status: "soon",
   },
   {
+    id: "project-budget",
+    key: "budget",
+    shortLabel: "Budget",
     name: "Know Your Budget",
     description:
-      "Where public money comes from and where it goes — Union and State budgets, visualised.",
+      "A planned guide to where public money comes from and where it goes — Union and State budgets, visualised.",
     status: "soon",
   },
   {
+    id: "project-policies",
+    key: "policies",
+    shortLabel: "Policies",
     name: "Know Your Policies",
     description:
-      "Plain-language briefings on flagship policies, schemes, and the ministries that run them.",
+      "Planned plain-language briefings on flagship policies, schemes, and the ministries that run them.",
     status: "soon",
   },
   {
+    id: "project-classroom",
+    key: "classroom",
+    shortLabel: "Classroom",
     name: "Civic Classroom",
     description:
-      "Short, structured lessons on how India is governed — for students, teachers, and curious citizens.",
+      "Planned short, structured lessons on how India is governed — for students, teachers, and curious citizens.",
     status: "soon",
   },
 ];
-
-export function getProjectHref(project: Project): string | undefined {
-  if (project.status !== "live" || !project.key) return undefined;
-  return getProjectUrl(project.key);
-}
